@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuki — A magical story just for your child</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      /* ── Van Gogh Starry Night ── */
+      --vg-deep:   #0D1B2A;
+      --vg-navy:   #1B3A6B;
+      --vg-cobalt: #1E4D8C;
+      --vg-teal:   #2E6B8A;
+      --vg-gold:   #E8C547;
+      --vg-amber:  #C9913A;
+      --vg-ivory:  #F0EDD4;
+      --vg-cream:  #F7F3E3;
+      --vg-sage:   #4A7C63;
+
+      --text-bright: #EEF4FF;
+      --text-mid:    #7AAABF;
+      --text-dim:    #4A7090;
+      --border-gold: rgba(232,197,71,0.2);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.12; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.5); }
+    }
+    @keyframes swirl {
+      0%   { transform: translateY(0) translateX(0); }
+      33%  { transform: translateY(-7px) translateX(5px); }
+      66%  { transform: translateY(4px) translateX(-4px); }
+      100% { transform: translateY(0) translateX(0); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes flicker {
+      0%, 100% { opacity: 1;    transform: scaleY(1); }
+      25%       { opacity: 0.84; transform: scaleY(0.93) translateY(1px); }
+      50%       { opacity: 1;    transform: scaleY(1.05) translateY(-1px); }
+      75%       { opacity: 0.9;  transform: scaleY(0.96); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(232,197,71,0.22), 0 8px 30px rgba(0,0,0,0.4); }
+      50%       { box-shadow: 0 0 38px rgba(232,197,71,0.42), 0 8px 30px rgba(0,0,0,0.4); }
+    }
+    @keyframes page-in {
+      from { opacity: 0; transform: translateX(14px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.93) translateY(16px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--vg-deep);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text-bright);
+    }
+
+    .starfield {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+    }
+    .star { position: absolute; border-radius: 50%; }
+
+    .ambient {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 65% 48% at 12%  8%,  rgba(30,77,140,0.55)  0%, transparent 62%),
+        radial-gradient(ellipse 50% 42% at 88%  22%, rgba(46,107,138,0.32) 0%, transparent 55%),
+        radial-gradient(ellipse 55% 38% at 55%  88%, rgba(27,58,107,0.38)  0%, transparent 58%),
+        radial-gradient(ellipse 28% 28% at 78%  68%, rgba(74,124,99,0.13)  0%, transparent 50%);
+    }
+
+    .app {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 44px 20px 64px;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: rise 0.75s ease both;
+    }
+    .logo-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(232,197,71,0.07);
+      border: 1px solid rgba(232,197,71,0.22);
+      border-radius: 100px;
+      padding: 5px 16px 5px 10px;
+      margin-bottom: 16px;
+    }
+    .logo-moon { font-size: 1.15rem; animation: flicker 4s ease-in-out infinite; }
+    .logo-name {
+      font-size: 0.82rem; font-weight: 700;
+      color: var(--vg-gold); letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .site-header h1 {
+      font-size: clamp(1.85rem, 4.2vw, 2.8rem);
+      font-weight: 800; color: var(--vg-ivory);
+      line-height: 1.2; margin-bottom: 10px;
+    }
+    .site-header h1 em { font-style: italic; color: var(--vg-gold); }
+    .site-header .subtitle {
+      font-size: 1rem; font-weight: 400;
+      color: var(--text-mid);
+      max-width: 360px; margin: 0 auto 18px; line-height: 1.6;
+    }
+
+    /* one-line preview */
+    .preview-line {
+      font-size: 0.88rem; font-style: italic;
+      color: var(--text-dim);
+      display: block; margin-bottom: 20px;
+    }
+    .preview-line strong { color: var(--vg-gold); font-style: normal; font-weight: 700; }
+
+    .trust-row {
+      display: flex; gap: 16px;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 0.78rem; font-weight: 600; color: var(--text-dim);
+    }
+
+    /* ── BOOK ── */
+    .book-wrapper {
+      width: 100%; max-width: 530px;
+      animation: rise 0.75s 0.1s ease both; opacity: 0;
+    }
+    .book {
+      background: linear-gradient(158deg, #16284A 0%, #0E1D33 100%);
+      border-radius: 3px 18px 18px 3px;
+      box-shadow:
+        -5px 0 0 0 #090F1A,
+        -9px 3px 18px rgba(0,0,0,0.55),
+        0 22px 56px rgba(0,0,0,0.52),
+        0 0 0 1px rgba(232,197,71,0.1);
+      position: relative; overflow: hidden;
+    }
+    .book::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 17px;
+      background: linear-gradient(90deg, #090F1A, #16284A);
+      border-right: 1px solid rgba(232,197,71,0.07);
+    }
+    .book::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+      pointer-events: none; mix-blend-mode: overlay;
+    }
+    .book-inner { padding: 34px 34px 34px 34px; position: relative; }
+    .deco-stars {
+      position: absolute; top: 13px; right: 16px;
+      font-size: 0.75rem; color: var(--vg-gold); opacity: 0.3;
+      pointer-events: none; animation: swirl 10s ease-in-out infinite;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; }
+    .screen.active { display: block; animation: rise 0.4s ease both; }
+
+    /* ── FORM ── */
+    .form-title { font-size: 1.3rem; font-weight: 800; color: var(--vg-ivory); margin-bottom: 3px; }
+    .form-subtitle { font-size: 0.88rem; color: var(--text-dim); font-style: italic; margin-bottom: 22px; }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232,197,71,0.22), transparent);
+      margin-bottom: 20px;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--vg-gold); margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%; padding: 11px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: var(--vg-cream);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem; font-weight: 500;
+      transition: border-color 0.2s, background 0.2s;
+      outline: none; -webkit-appearance: none;
+    }
+    .field input::placeholder { color: var(--text-dim); }
+    .field input:focus, .field select:focus {
+      border-color: rgba(232,197,71,0.45);
+      background: rgba(232,197,71,0.04);
+    }
+    .field select option { background: #0E1D33; color: var(--vg-cream); }
+
+    .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mood-btn {
+      padding: 9px 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      color: var(--text-mid);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; transition: all 0.18s;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .mood-btn:hover { border-color: rgba(232,197,71,0.32); color: var(--vg-cream); background: rgba(232,197,71,0.05); }
+    .mood-btn.selected { border-color: var(--vg-gold); background: rgba(232,197,71,0.1); color: var(--vg-gold); }
+
+    .theme-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .theme-tag {
+      padding: 5px 11px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 100px;
+      background: transparent; color: var(--text-dim);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .theme-tag:hover { border-color: rgba(74,124,99,0.45); color: #7EC8A4; background: rgba(74,124,99,0.07); }
+    .theme-tag.selected { border-color: #7EC8A4; color: #7EC8A4; background: rgba(74,124,99,0.1); }
+    .theme-tag--other { border-style: dashed; }
+
+    .other-input-wrap { display: none; margin-top: 8px; animation: rise 0.22s ease both; }
+    .other-input-wrap input {
+      width: 100%; padding: 9px 13px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(232,197,71,0.28);
+      border-radius: 10px;
+      color: var(--vg-cream);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.84rem; font-weight: 500;
+      outline: none; transition: border-color 0.2s;
+    }
+    .other-input-wrap input::placeholder { color: var(--text-dim); }
+    .other-input-wrap input:focus { border-color: var(--vg-gold); background: rgba(232,197,71,0.04); }
+
+    .generate-btn {
+      width: 100%; padding: 15px;
+      border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #C9A83C 0%, #A8762A 100%);
+      color: #F7F3E3;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.98rem; font-weight: 800;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: transform 0.18s, box-shadow 0.18s;
+      margin-top: 6px;
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+    .generate-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 2.6s linear infinite;
+    }
+    .generate-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(232,197,71,0.32); }
+    .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; animation: none; }
+    .generate-btn .btn-note {
+      display: block; font-size: 0.68rem; font-weight: 500; opacity: 0.58; margin-top: 2px;
+    }
+
+    /* ── LOADING ── */
+    .loading-screen { text-align: center; padding: 54px 20px; }
+    .loading-screen .candle { font-size: 3rem; display: block; margin-bottom: 16px; animation: flicker 1.7s ease-in-out infinite; }
+    .loading-screen h2 { font-size: 1.35rem; font-weight: 700; color: var(--vg-cream); margin-bottom: 5px; }
+    .loading-screen p { font-size: 0.88rem; color: var(--text-dim); font-style: italic; }
+    .loading-bar { width: 100%; height: 3px; background: rgba(255,255,255,0.06); border-radius: 100px; margin-top: 24px; overflow: hidden; }
+    .loading-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--vg-teal), var(--vg-gold)); border-radius: 100px; transition: width 0.4s ease; }
+
+    /* ── STORY ── */
+    .story-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .story-title { font-size: 0.95rem; font-weight: 700; font-style: italic; color: var(--vg-cream); }
+    .page-dots { display: flex; gap: 5px; }
+    .page-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.12); transition: background 0.28s; }
+    .page-dot.active { background: var(--vg-gold); }
+
+    .story-image-wrap {
+      border-radius: 12px; overflow: hidden; margin-bottom: 16px;
+      aspect-ratio: 16/9;
+      background: linear-gradient(135deg, rgba(30,77,140,0.28), rgba(46,107,138,0.18));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .story-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .story-image-placeholder { font-size: 2.6rem; animation: flicker 2.5s ease-in-out infinite; }
+
+    .story-text {
+      font-size: 1.02rem; font-weight: 400; line-height: 1.78;
+      color: var(--text-bright); margin-bottom: 20px;
+      animation: page-in 0.32s ease both;
+    }
+    .story-text em { color: var(--vg-gold); font-style: italic; font-weight: 700; }
+
+    .story-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .nav-btn {
+      padding: 8px 16px;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      color: var(--text-mid);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .nav-btn:hover:not(:disabled) { border-color: rgba(232,197,71,0.38); color: var(--vg-cream); background: rgba(232,197,71,0.05); }
+    .nav-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+    .page-counter { font-size: 0.82rem; font-weight: 600; font-style: italic; color: var(--text-dim); }
+
+    .save-btn {
+      width: 100%; margin-top: 16px; padding: 12px;
+      border: 1px solid rgba(232,197,71,0.32);
+      border-radius: 12px;
+      background: rgba(232,197,71,0.07);
+      color: var(--vg-gold);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; transition: all 0.22s;
+      display: none;
+    }
+    .save-btn.visible { display: block; animation: rise 0.38s ease both; }
+    .save-btn:hover { background: rgba(232,197,71,0.13); border-color: var(--vg-gold); box-shadow: 0 4px 16px rgba(232,197,71,0.16); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(5,10,18,0.88);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.28s;
+    }
+    .modal-overlay.visible { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: linear-gradient(158deg, #16284A 0%, #0E1D33 100%);
+      border: 1px solid rgba(232,197,71,0.16);
+      border-radius: 20px; padding: 34px;
+      max-width: 390px; width: 100%;
+      position: relative;
+      box-shadow: 0 28px 68px rgba(0,0,0,0.62);
+    }
+    .modal-overlay.visible .modal-box { animation: modal-in 0.3s ease both; }
+    .modal-close {
+      position: absolute; top: 13px; right: 13px;
+      width: 28px; height: 28px;
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 50%;
+      background: transparent; color: var(--text-dim);
+      cursor: pointer; font-size: 0.95rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.18s;
+    }
+    .modal-close:hover { border-color: rgba(232,197,71,0.4); color: var(--vg-gold); }
+    .modal-box h2 { font-size: 1.45rem; font-weight: 800; color: var(--vg-cream); margin-bottom: 7px; }
+    .modal-box p { font-size: 0.9rem; color: var(--text-mid); line-height: 1.55; margin-bottom: 20px; }
+    .modal-box p strong { color: var(--vg-gold); }
+    .modal-box input[type="email"] {
+      width: 100%; padding: 11px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px; color: var(--vg-cream);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem; font-weight: 500;
+      outline: none; margin-bottom: 9px; transition: border-color 0.2s;
+    }
+    .modal-box input[type="email"]::placeholder { color: var(--text-dim); }
+    .modal-box input[type="email"]:focus { border-color: rgba(232,197,71,0.45); }
+    .modal-submit {
+      width: 100%; padding: 12px;
+      border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #C9A83C 0%, #A8762A 100%);
+      color: #F7F3E3;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.92rem; font-weight: 800;
+      cursor: pointer; transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .modal-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(232,197,71,0.28); }
+    .modal-privacy { font-size: 0.7rem; color: var(--text-dim); text-align: center; margin-top: 9px; }
+
+    .confirmation { text-align: center; padding: 14px 0; }
+    .confirmation .check { font-size: 2.7rem; display: block; margin-bottom: 12px; }
+    .confirmation h3 { font-size: 1.25rem; font-weight: 800; color: var(--vg-cream); margin-bottom: 5px; }
+    .confirmation p { font-size: 0.88rem; color: var(--text-mid); }
+
+    /* ── FOOTER ── */
+    .site-footer {
+      margin-top: 26px; text-align: center;
+      font-size: 0.73rem; font-weight: 500; color: var(--text-dim);
+      animation: rise 0.75s 0.25s ease both; opacity: 0;
+    }
+    .site-footer a { color: rgba(232,197,71,0.55); text-decoration: none; }
+    .site-footer a:hover { color: var(--vg-gold); }
+
+    @media (max-width: 480px) {
+      .book-inner { padding: 24px 20px 24px 32px; }
+      .site-header h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="starfield" id="starfield"></div>
+<div class="ambient"></div>
+
+<main class="app">
+
+  <header class="site-header">
+    <div class="logo-badge">
+      <span class="logo-moon">🌙</span>
+      <span class="logo-name">Tuki</span>
+    </div>
+    <h1>A story made <em>just</em><br>for your child</h1>
+    <p class="subtitle">In 30 seconds, a personalised bedtime tale where your child is the hero.</p>
+    <span class="preview-line">"That night, <strong>Emma</strong> found a golden door hidden deep in the forest…"</span>
+    <div class="trust-row">
+      <span class="trust-item"><span>⚡</span><span>Ready in ~30 sec</span></span>
+      <span class="trust-item"><span>🎨</span><span>Illustrated</span></span>
+      <span class="trust-item"><span>🔒</span><span>Free</span></span>
+    </div>
+  </header>
+
+  <div class="book-wrapper">
+    <div class="book">
+      <span class="deco-stars">✦ ✧ ✦</span>
+      <div class="book-inner">
+
+        <!-- FORM -->
+        <div class="screen active" id="formScreen">
+          <p class="form-title">Let's create your story</p>
+          <p class="form-subtitle">A few details are all the magic needs…</p>
+          <div class="divider"></div>
+          <form id="storyForm">
+            <div class="field">
+              <label>Child's name</label>
+              <input type="text" id="childName" placeholder="e.g. Emma, Lucas, Theo…" required autocomplete="off">
+            </div>
+            <div class="field">
+              <label>Age</label>
+              <select id="childAge" required>
+                <option value="" disabled selected>Pick an age…</option>
+                <option value="2">2 years old</option><option value="3">3 years old</option>
+                <option value="4">4 years old</option><option value="5">5 years old</option>
+                <option value="6">6 years old</option><option value="7">7 years old</option>
+                <option value="8">8 years old</option><option value="9">9 years old</option>
+                <option value="10">10 years old</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tonight's mood</label>
+              <div class="mood-grid">
+                <button type="button" class="mood-btn selected" data-mood="sleepy">😴 Sleepy</button>
+                <button type="button" class="mood-btn" data-mood="calm">🌿 Calm</button>
+                <button type="button" class="mood-btn" data-mood="adventurous">🦸 Adventurous</button>
+                <button type="button" class="mood-btn" data-mood="curious">🔭 Curious</button>
+              </div>
+              <input type="hidden" id="mood" value="sleepy">
+            </div>
+            <div class="field">
+              <label>Favourite theme <span style="opacity:0.65;font-size:0.72rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--text-mid)">(optional)</span></label>
+              <div class="theme-tags">
+                <button type="button" class="theme-tag" data-theme="dragons">🐉 Dragons</button>
+                <button type="button" class="theme-tag" data-theme="space">🚀 Space</button>
+                <button type="button" class="theme-tag" data-theme="ocean">🌊 Ocean</button>
+                <button type="button" class="theme-tag" data-theme="fairies">🧚 Fairies</button>
+                <button type="button" class="theme-tag" data-theme="animals">🦊 Animals</button>
+                <button type="button" class="theme-tag" data-theme="knights">⚔️ Knights</button>
+                <button type="button" class="theme-tag theme-tag--other" data-theme="other">✏️ Other…</button>
+              </div>
+              <input type="hidden" id="selectedTheme" value="">
+              <div class="other-input-wrap" id="otherInputWrap">
+                <input type="text" id="otherThemeText" placeholder="e.g. pirates, dinosaurs, princesses…" maxlength="40" autocomplete="off">
+              </div>
+            </div>
+            <button type="submit" class="generate-btn" id="generateBtn">
+              ✨ Create my child's story
+              <span class="btn-note">Ready in about 30 seconds</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- LOADING -->
+        <div class="screen" id="loadingScreen">
+          <div class="loading-screen">
+            <span class="candle">🕯️</span>
+            <h2>Once upon a time…</h2>
+            <p>Your story is coming to life, page by page.</p>
+            <div class="loading-bar"><div class="loading-bar-fill" id="loadingBar"></div></div>
+          </div>
+        </div>
+
+        <!-- STORY -->
+        <div class="screen" id="storyScreen">
+          <div class="story-header">
+            <span class="story-title" id="storyTitleDisplay">Emma's adventure</span>
+            <div class="page-dots" id="pageDots"></div>
+          </div>
+          <div class="story-image-wrap" id="storyImageWrap">
+            <div class="story-image-placeholder">🌙</div>
+          </div>
+          <p class="story-text" id="storyTextDisplay"></p>
+          <div class="story-nav">
+            <button class="nav-btn" id="prevBtn" onclick="prevPage()">← Previous</button>
+            <span class="page-counter"><span id="currentPageNum">1</span> / <span id="totalPagesNum">5</span></span>
+            <button class="nav-btn" id="nextBtn" onclick="nextPage()">Next →</button>
+          </div>
+          <button class="save-btn" id="saveBtn" onclick="openModal()">
+            📚 Start your story collection
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    Made with ✦ by <a href="https://polsia.app">Polsia</a> · <a href="#">Privacy</a>
+  </footer>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="emailModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modalBody">
+      <h2>📚 Start your collection</h2>
+      <p>Save <strong id="childNameModal">Emma</strong>'s story and get a new one ready every night — all in one magical library.</p>
+      <form id="emailForm" onsubmit="submitEmail(event)">
+        <input type="email" id="emailInput" placeholder="your@email.com" required>
+        <button type="submit" class="modal-submit">Save my first story ✨</button>
+      </form>
+      <p class="modal-privacy">🔒 No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* STARFIELD — warm Van Gogh stars */
+  (function() {
+    const sf = document.getElementById('starfield');
+    for (let i = 0; i < 145; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.3 + 0.4;
+      const warm = Math.random() > 0.65;
+      const col = warm
+        ? `rgba(232,197,71,${(Math.random()*0.5+0.25).toFixed(2)})`
+        : `rgba(210,230,255,${(Math.random()*0.55+0.18).toFixed(2)})`;
+      s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;background:${col};animation:twinkle ${3+Math.random()*6}s ${Math.random()*6}s ease-in-out infinite;`;
+      sf.appendChild(s);
+    }
+  })();
+
+  let PAGES = [];
+  let cur = 0, name = 'Emma', loadTick = null;
+
+  /* MOOD */
+  document.querySelectorAll('.mood-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.mood-btn').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+    document.getElementById('mood').value = b.dataset.mood;
+  }));
+
+  /* THEMES */
+  document.querySelectorAll('.theme-tag').forEach(t => t.addEventListener('click', () => {
+    const other = t.dataset.theme === 'other';
+    const was = t.classList.contains('selected');
+    document.querySelectorAll('.theme-tag').forEach(x => x.classList.remove('selected'));
+    document.getElementById('otherInputWrap').style.display = 'none';
+    if (!was) {
+      t.classList.add('selected');
+      if (other) {
+        document.getElementById('otherInputWrap').style.display = 'block';
+        setTimeout(() => document.getElementById('otherThemeText').focus(), 40);
+        document.getElementById('selectedTheme').value = document.getElementById('otherThemeText').value || 'other';
+      } else {
+        document.getElementById('selectedTheme').value = t.dataset.theme;
+      }
+    } else {
+      document.getElementById('selectedTheme').value = '';
+    }
+  }));
+  document.getElementById('otherThemeText').addEventListener('input', e => {
+    document.getElementById('selectedTheme').value = e.target.value || 'other';
+  });
+
+  /* FORM */
+  document.getElementById('storyForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    name = document.getElementById('childName').value.trim() || 'Your child';
+    const age   = document.getElementById('childAge').value;
+    const mood  = document.getElementById('mood').value;
+    const theme = document.getElementById('selectedTheme').value;
+
+    document.getElementById('childNameModal').textContent = name;
+    document.getElementById('storyTitleDisplay').textContent = `${name}'s adventure`;
+    document.getElementById('generateBtn').disabled = true;
+    show('loadingScreen');
+
+    // Animate the loading bar while the API call is in flight
+    let p = 0;
+    loadTick = setInterval(() => {
+      p += Math.random() * 4; if (p > 88) p = 88;
+      document.getElementById('loadingBar').style.width = p + '%';
+    }, 200);
+
+    try {
+      const res  = await fetch('/api/story', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ name, age, mood, theme }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Unknown error');
+
+      // Map API response shape { emoji, text } → internal { e, t }
+      PAGES = data.pages.map(p => ({ e: p.emoji, t: p.text }));
+
+      clearInterval(loadTick);
+      document.getElementById('loadingBar').style.width = '100%';
+      setTimeout(() => { setup(); show('storyScreen'); }, 300);
+    } catch (err) {
+      clearInterval(loadTick);
+      document.getElementById('loadingBar').style.width = '0%';
+      show('formScreen');
+      document.getElementById('generateBtn').disabled = false;
+      alert(`Couldn't conjure your story: ${err.message}\nPlease try again.`);
+    }
+  });
+
+  function setup() {
+    cur = 0;
+    document.getElementById('totalPagesNum').textContent = PAGES.length;
+    const dots = document.getElementById('pageDots');
+    dots.innerHTML = '';
+    PAGES.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'page-dot' + (i===0?' active':'');
+      dots.appendChild(d);
+    });
+    render(0);
+  }
+
+  function render(i) {
+    const pg = PAGES[i];
+    const el = document.getElementById('storyTextDisplay');
+    const esc = name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    el.innerHTML = pg.t.replace(new RegExp(esc,'g'), `<em>${name}</em>`);
+    el.style.animation='none'; el.offsetHeight; el.style.animation='';
+    document.getElementById('storyImageWrap').innerHTML = `<div class="story-image-placeholder">${pg.e}</div>`;
+    document.getElementById('currentPageNum').textContent = i+1;
+    document.querySelectorAll('.page-dot').forEach((d,j) => d.classList.toggle('active', j===i));
+    document.getElementById('prevBtn').disabled = i===0;
+    document.getElementById('nextBtn').disabled = i===PAGES.length-1;
+    if (i===PAGES.length-1) document.getElementById('saveBtn').classList.add('visible');
+  }
+
+  function nextPage() { if (cur < PAGES.length-1) render(++cur); }
+  function prevPage() { if (cur > 0) render(--cur); }
+  function show(id) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+  function openModal() { document.getElementById('emailModal').classList.add('visible'); setTimeout(()=>document.getElementById('emailInput').focus(),80); }
+  function closeModal() { document.getElementById('emailModal').classList.remove('visible'); }
+  document.getElementById('emailModal').addEventListener('click', e => { if(e.target===document.getElementById('emailModal')) closeModal(); });
+  function submitEmail(e) {
+    e.preventDefault();
+    const email = document.getElementById('emailInput').value.trim();
+    if (!email) return;
+    document.getElementById('modalBody').innerHTML = `<div class="confirmation"><span class="check">✨</span><h3>Collection started!</h3><p><strong style="color:var(--vg-gold)">${name}</strong>'s first story is on its way to <strong style="color:var(--vg-gold)">${email}</strong>. Sweet dreams!</p></div>`;
+    setTimeout(closeModal, 3200);
+  }
+</script>
+
+</body>
+</html>
